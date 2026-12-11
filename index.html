@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>码上起步 · 大一 C 语言练习题库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202820;
+      --muted: #788078;
+      --line: #e8ebe4;
+      --paper: #fff;
+      --canvas: #f7f8f4;
+      --green: #2f6848;
+      --green-dark: #234e36;
+      --green-soft: #eaf3eb;
+      --orange: #e58b55;
+      --shadow: 0 16px 42px rgba(37, 55, 39, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { max-width: 1440px; min-height: 100vh; margin: auto; }
+    .topbar {
+      height: 76px; padding: 0 5.2%; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.72);
+    }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 750; letter-spacing: -.4px; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+      color: white; background: var(--green); font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .brand small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: .2px; }
+    .top-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .top-note span { color: var(--green); font-size: 18px; }
+    .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 42px; padding: 38px 5.2% 72px; }
+    aside { padding-top: 7px; }
+    .side-label { margin: 0 0 12px 10px; color: #a0a69e; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+    .nav-list { display: grid; gap: 4px; margin-bottom: 32px; }
+    .nav-item {
+      width: 100%; padding: 10px 12px; display: flex; gap: 11px; align-items: center;
+      border: 0; border-radius: 9px; background: transparent; color: #687168; text-align: left; cursor: pointer;
+    }
+    .nav-item:hover { background: #eef1eb; }
+    .nav-item.active { background: var(--green-soft); color: var(--green-dark); font-weight: 650; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .nav-count { margin-left: auto; color: #a3aaa1; font-size: 11px; }
+    .progress-card { padding: 17px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    .progress-title { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 650; }
+    .progress-title span:last-child { color: var(--green); }
+    .progress-track { height: 6px; margin: 12px 0 8px; overflow: hidden; border-radius: 99px; background: #edf0eb; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: #66a478; transition: width .3s ease; }
+    .progress-caption { color: var(--muted); font-size: 11px; }
+    main { min-width: 0; }
+    .hero {
+      position: relative; min-height: 226px; padding: 31px 36px; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      border-radius: 18px; color: white;
+      background: radial-gradient(ellipse at 87% 15%, rgba(196,224,164,.23), transparent 34%), linear-gradient(118deg, #274f39 2%, #356748 63%, #477951 100%);
+    }
+    .hero::after {
+      content: "{ }"; position: absolute; right: 8%; bottom: -44px; color: rgba(255,255,255,.065);
+      font: 700 190px/.9 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -25px; pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 560px; }
+    .eyebrow { margin-bottom: 12px; color: #c9debe; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+    .hero h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.3; letter-spacing: -.9px; }
+    .hero p { margin: 10px 0 21px; color: #d3e0d1; font-size: 13px; }
+    .primary-btn {
+      padding: 10px 17px; border: 0; border-radius: 8px; background: #f5f6e9; color: #2c5438;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .15s, background .15s;
+    }
+    .primary-btn:hover { transform: translateY(-1px); background: white; }
+    .hero-stats { position: relative; z-index: 1; min-width: 155px; padding: 18px 22px; border: 1px solid rgba(255,255,255,.2); border-radius: 13px; background: rgba(255,255,255,.08); }
+    .hero-stats strong { display: block; font-size: 28px; line-height: 1.1; }
+    .hero-stats span { display: block; margin-top: 7px; color: #d1dfd0; font-size: 11px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; margin: 33px 0 16px; }
+    .section-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.35px; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .question-total { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 17px; }
+    .search-wrap { position: relative; flex: 1; max-width: 350px; }
+    .search-icon { position: absolute; left: 13px; top: 50%; color: #9aa198; transform: translateY(-50%); }
+    .search {
+      width: 100%; height: 39px; padding: 0 13px 0 37px; border: 1px solid var(--line); border-radius: 8px;
+      outline: none; background: white; color: var(--ink); font-size: 12px;
+    }
+    .search:focus { border-color: #9cbaa2; box-shadow: 0 0 0 3px rgba(73,132,88,.08); }
+    .level-filters { display: flex; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: white; }
+    .level-btn { padding: 5px 11px; border: 0; border-radius: 6px; background: transparent; color: #7a8179; font-size: 11px; cursor: pointer; }
+    .level-btn.active { background: var(--green-soft); color: var(--green-dark); font-weight: 700; }
+    .question-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .question-card {
+      min-height: 158px; padding: 17px 18px 15px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper); cursor: pointer;
+      transition: border-color .18s, transform .18s, box-shadow .18s;
+    }
+    .question-card:hover { transform: translateY(-2px); border-color: #cfdbcf; box-shadow: 0 8px 22px rgba(37,55,39,.06); }
+    .card-top, .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { padding: 3px 8px; border-radius: 5px; background: #f0f3ef; color: #6f786e; font-size: 10px; }
+    .badge.type { background: #f3efe9; color: #9a765c; }
+    .difficulty { color: #b7a16b; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+    .card-title { margin: 14px 0 13px; font-size: 14px; font-weight: 650; letter-spacing: -.1px; }
+    .card-footer { color: #989f97; font-size: 11px; }
+    .card-action { color: var(--green); font-weight: 650; }
+    .solved-mark { color: #4a9161; font-weight: 650; }
+    .empty-state { grid-column: 1/-1; padding: 48px 20px; border: 1px dashed #dce2d9; border-radius: 12px; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); }
+    .footer-note { margin-top: 24px; color: #9aa198; font-size: 11px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; padding: 20px; display: none; place-items: center; background: rgba(25,34,27,.45); backdrop-filter: blur(3px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(590px, 100%); max-height: min(82vh, 760px); overflow: auto; border-radius: 15px; background: white; box-shadow: 0 25px 80px rgba(15,28,18,.24); }
+    .modal-head { padding: 20px 24px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+    .modal-meta { display: flex; gap: 7px; align-items: center; }
+    .close-btn { width: 31px; height: 31px; border: 0; border-radius: 7px; background: #f3f5f1; color: #788078; font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 23px 24px 25px; }
+    .modal-body h3 { margin: 0 0 12px; font-size: 18px; line-height: 1.5; }
+    .question-prompt { margin: 0 0 19px; color: #535c53; font-size: 14px; }
+    .code-block { margin: 15px 0; padding: 15px 17px; overflow-x: auto; border: 1px solid #e8ece6; border-radius: 9px; background: #f7f8f5; color: #305741; font: 13px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+    .option-list { display: grid; gap: 8px; margin: 16px 0; }
+    .option {
+      width: 100%; padding: 11px 13px; display: flex; gap: 10px; align-items: center;
+      border: 1px solid var(--line); border-radius: 8px; background: white; text-align: left; cursor: pointer;
+    }
+    .option:hover { border-color: #b9cbb9; background: #fbfcfa; }
+    .option.selected { border-color: #7eaa85; background: #f1f7f1; }
+    .option.correct { border-color: #75ad82; background: #eff8f0; }
+    .option.wrong { border-color: #d79584; background: #fff5f2; }
+    .option-letter { width: 22px; height: 22px; display: grid; place-items: center; flex: none; border-radius: 6px; background: #f1f3ef; color: #737d72; font-size: 11px; font-weight: 700; }
+    .answer-input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; outline: none; }
+    .answer-input:focus { border-color: #9cbaa2; }
+    .answer-input.correct { border-color: #75ad82; background: #f4faf4; }
+    .answer-input.wrong { border-color: #d79584; background: #fff8f6; }
+    .answer-box { margin-top: 16px; padding: 13px 15px; border-radius: 8px; background: #f0f6f0; color: #435b46; font-size: 12px; }
+    .answer-box strong { display: block; margin-bottom: 3px; color: #2f6848; }
+    .modal-actions { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-btn { padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: white; font-size: 12px; cursor: pointer; }
+    .modal-btn.primary { border-color: var(--green); background: var(--green); color: white; font-weight: 650; }
+    .modal-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .feedback { min-height: 20px; color: #a65c44; font-size: 12px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 185px minmax(0,1fr); gap: 25px; padding-right: 4%; padding-left: 4%; }
+      .topbar { padding-right: 4%; padding-left: 4%; }
+      .hero { padding: 28px; }
+    }
+    @media (max-width: 680px) {
+      .topbar { height: 64px; }
+      .top-note { font-size: 11px; }
+      .layout { display: block; padding: 20px 18px 48px; }
+      aside { margin-bottom: 19px; }
+      .side-label, .progress-card { display: none; }
+      .nav-list { display: flex; gap: 6px; margin: 0; overflow-x: auto; padding-bottom: 3px; }
+      .nav-item { width: auto; flex: none; gap: 7px; padding: 8px 10px; white-space: nowrap; font-size: 12px; }
+      .nav-count { display: none; }
+      .hero { min-height: 214px; padding: 25px 22px; }
+      .hero-stats { min-width: auto; padding: 12px; }
+      .hero-stats strong { font-size: 23px; }
+      .hero-stats span { max-width: 70px; line-height: 1.4; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .search-wrap { max-width: none; }
+      .level-filters { width: fit-content; }
+      .question-grid { grid-template-columns: 1fr; }
+      .question-card { min-height: 145px; }
+    }
+    @media (max-width: 420px) {
+      .hero-stats { display: none; }
+      .hero { min-height: 210px; }
+      .section-heading { align-items: start; }
+      .modal-backdrop { padding: 10px; }
+      .modal-head { padding: 16px 17px 13px; }
+      .modal-body { padding: 19px 17px 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">&lt;/&gt;</div>
+        <div>码上起步<small>C PROGRAMMING · 大一练习题库</small></div>
+      </div>
+      <div class="top-note"><span>✦</span> 每天进步一点点</div>
+    </header>
+
+    <div class="layout">
+      <aside aria-label="题目分类">
+        <p class="side-label">学习导航</p>
+        <nav class="nav-list" id="categoryNav"></nav>
+        <div class="progress-card">
+          <div class="progress-title"><span>练习进度</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-caption" id="progressCaption">完成 0 / 0 道题</div>
+        </div>
+      </aside>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">从第一行代码开始</div>
+            <h1>把 C 语言，练成<br>你的第一项超能力。</h1>
+            <p>从语法入门到综合应用，循序渐进，学一点就会一点。</p>
+            <button class="primary-btn" id="startBtn">开始今日练习 <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-stats"><strong id="heroCount">0</strong><span>道精选练习<br>覆盖核心知识点</span></div>
+        </section>
+
+        <div class="section-heading">
+          <div><h2>练习题库</h2><p>多种题型 · 难度递进 · 学完即练</p></div>
+          <div class="question-total" id="questionTotal"></div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="searchInput" class="search" type="search" placeholder="搜索题目或知识点…" aria-label="搜索题目或知识点">
+          </label>
+          <div class="level-filters" aria-label="难度筛选">
+            <button class="level-btn active" data-level="全部">全部</button>
+            <button class="level-btn" data-level="入门">入门</button>
+            <button class="level-btn" data-level="进阶">进阶</button>
+            <button class="level-btn" data-level="挑战">挑战</button>
+          </div>
+        </div>
+
+        <section class="question-grid" id="questionGrid" aria-live="polite"></section>
+        <div class="footer-note">题目由浅入深，建议按分类顺序练习。答案与解析可在答题后查看。</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <article class="modal">
+      <header class="modal-head">
+        <div class="modal-meta" id="modalMeta"></div>
+        <button class="close-btn" id="closeModal" aria-label="关闭">×</button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+    </article>
+  </div>
+
+  <script>
+    const categories = [
+      { id: "全部", icon: "◫" }, { id: "基础语法", icon: "⌘" }, { id: "流程控制", icon: "↗" },
+      { id: "数组与字符串", icon: "▤" }, { id: "函数", icon: "ƒ" }, { id: "指针与结构体", icon: "◇" }
+    ];
+
+    const questions = [
+      { id: 1, title: "第一个 C 程序：输出 Hello, world!", category: "基础语法", type: "代码填空", level: "入门", points: 1,
+        prompt: "补全程序，让它在屏幕上输出 Hello, world! 并换行。",
+        code: '#include <stdio.h>\nint main(void) {\n    ______(\"Hello, world!\\n\");\n    return 0;\n}',
+        answer: "printf", explanation: "printf 是标准输出函数，声明在 stdio.h 中；\\n 表示换行。" },
+      { id: 2, title: "变量与格式符：读入两个整数", category: "基础语法", type: "单选题", level: "入门", points: 1,
+        prompt: "已定义 int a, b; 要从键盘读入两个整数，哪一行写法正确？",
+        options: ["scanf(\"%d %d\", a, b);", "scanf(\"%d %d\", &a, &b);", "scanf(\"%f %f\", &a, &b);", "printf(\"%d %d\", &a, &b);"],
+        answer: 1, explanation: "scanf 需要变量地址，因此使用 &a、&b；int 对应的格式符是 %d。" },
+      { id: 3, title: "表达式求值：整除与取余", category: "基础语法", type: "结果预测", level: "入门", points: 1,
+        prompt: "下面程序会输出什么？注意 C 语言中两个整数相除的规则。",
+        code: "int a = 17, b = 5;\nprintf(\"%d %d\", a / b, a % b);",
+        answer: "3 2", explanation: "两个 int 相除会舍弃小数部分：17 / 5 为 3；取余 17 % 5 为 2。" },
+      { id: 4, title: "数据类型：判断表达式类型", category: "基础语法", type: "单选题", level: "入门", points: 1,
+        prompt: "表达式 5 / 2.0 的结果类型是什么？",
+        options: ["int", "float", "double", "char"],
+        answer: 2, explanation: "常量 2.0 默认是 double，算术转换后整个表达式的结果类型为 double，值为 2.5。" },
+      { id: 5, title: "if-else：判断奇数还是偶数", category: "流程控制", type: "代码填空", level: "入门", points: 1,
+        prompt: "补全条件表达式，判断 n 是否为偶数。",
+        code: "if ( ______ ) {\n    printf(\"偶数\");\n} else {\n    printf(\"奇数\");\n}",
+        answer: "n % 2 == 0", explanation: "偶数除以 2 的余数为 0。比较运算要使用 ==，不要和赋值运算 = 混淆。" },
+      { id: 6, title: "for 循环：累加 1 到 n", category: "流程控制", type: "代码填空", level: "入门", points: 1,
+        prompt: "补全循环条件，计算 1 + 2 + … + n。",
+        code: "int sum = 0;\nfor (int i = 1; ______; i++) {\n    sum += i;\n}",
+        answer: "i <= n", explanation: "循环从 1 开始，包含 n，因此条件是 i <= n。循环结束后 sum 为 n(n+1)/2。" },
+      { id: 7, title: "while 循环：数字位数统计", category: "流程控制", type: "思路选择", level: "进阶", points: 2,
+        prompt: "要统计正整数 n 有几位，循环中每次将 n 缩小 10 倍。下面哪个条件最合适？",
+        options: ["while (n < 10)", "while (n != 0)", "while (n == 0)", "while (n % 10 == 0)"],
+        answer: 1, explanation: "每轮执行 n /= 10，直到 n 变成 0。若题目还要求统计 0 本身，应在循环前单独处理。" },
+      { id: 8, title: "嵌套循环：打印直角星号三角形", category: "流程控制", type: "编程题", level: "进阶", points: 2,
+        prompt: "编写双重循环，输出 4 行星号三角形：第 1 行 1 个 *，第 2 行 2 个 *，依此类推。",
+        code: "*\n**\n***\n****",
+        answer: "外层循环控制行数 i=1..4；内层循环打印 i 个星号；每行结束打印换行符。",
+        explanation: "示例：for (int i=1; i<=4; i++) { for (int j=1; j<=i; j++) putchar('*'); putchar('\\n'); }。" },
+      { id: 9, title: "一维数组：找出最大值", category: "数组与字符串", type: "编程题", level: "进阶", points: 2,
+        prompt: "数组 int a[5] = {7, 2, 9, 4, 6}; 请写出遍历数组并求最大值的思路或代码。",
+        code: "提示：先假设第一个元素最大，再依次比较后面的元素。",
+        answer: "int max = a[0]; for (int i = 1; i < 5; i++) if (a[i] > max) max = a[i];",
+        explanation: "数组下标从 0 开始，5 个元素的有效下标是 0 到 4。用首元素初始化可正确处理全为负数的数组。" },
+      { id: 10, title: "二维数组：行列下标", category: "数组与字符串", type: "单选题", level: "进阶", points: 2,
+        prompt: "对于 int a[3][4];，表达式 a[2][3] 是第几行、第几列的元素？",
+        options: ["第 2 行，第 3 列", "第 3 行，第 4 列", "第 3 行，第 3 列", "第 2 行，第 4 列"],
+        answer: 1, explanation: "C 数组下标从 0 开始，因此 a[2][3] 是第 3 行、第 4 列；它也是数组的最后一个元素。" },
+      { id: 11, title: "字符串：字符数组的结束标记", category: "数组与字符串", type: "单选题", level: "进阶", points: 2,
+        prompt: "在 C 语言中，字符串 \"cat\" 至少需要多少个 char 空间？",
+        options: ["3 个", "4 个", "5 个", "取决于编译器"],
+        answer: 1,         explanation: "字符串末尾还需要一个 '\\0' 空字符，因此 \"cat\" 需要 4 个 char 空间。" },
+      { id: 12, title: "函数：求两个整数的较大值", category: "函数", type: "代码填空", level: "进阶", points: 2,
+        prompt: "补全函数声明，使函数接收两个 int 并返回较大值。",
+        code: "______ max2(int a, int b) {\n    return (a > b) ? a : b;\n}",
+        answer: "int", explanation: "函数返回的是整数，返回类型写 int。函数定义或声明需要在调用之前可见。" },
+      { id: 13, title: "函数参数：值传递的结果", category: "函数", type: "结果预测", level: "进阶", points: 2,
+        prompt: "程序输出是什么？函数里的 x 和 main 里的 n 是同一个变量吗？",
+        code: "void change(int x) { x = 99; }\nint main(void) { int n = 5; change(n); printf(\"%d\", n); }",
+        answer: "5", explanation: "C 语言普通参数采用值传递，函数拿到 n 的副本；修改 x 不会改变 main 中的 n。" },
+      { id: 14, title: "指针：通过指针修改变量", category: "指针与结构体", type: "代码填空", level: "挑战", points: 3,
+        prompt: "补全两处空白，让指针 p 指向 x，并通过 p 将 x 修改为 10。",
+        code: "int x = 3;\nint *p = ______;\n______ = 10;",
+        answer: "&x; *p", explanation: "&x 取得变量 x 的地址；*p 解引用指针，访问它所指向的 int 对象。" },
+      { id: 15, title: "指针与数组：遍历元素", category: "指针与结构体", type: "结果预测", level: "挑战", points: 3,
+        prompt: "假设 int a[] = {4, 8, 12};，表达式 *(a + 1) 的值是多少？",
+        answer: "8", explanation: "数组名在这个表达式中转换为指向首元素的指针，a+1 指向第二个元素，因此解引用结果是 8。" },
+      { id: 16, title: "结构体：定义学生信息", category: "指针与结构体", type: "编程题", level: "挑战", points: 3,
+        prompt: "定义一个 Student 结构体，包含学号 id（int）、姓名 name（字符数组，最多 19 个字符）和成绩 score（float）。",
+        answer: "struct Student { int id; char name[20]; float score; };",
+        explanation: "字符数组要留一个位置存放字符串结束符 '\\0'；定义结构体类型后，可用 struct Student 声明变量。" }
+    ];
+
+    const solved = new Set(loadSolved());
+    let activeCategory = "全部";
+    let activeLevel = "全部";
+    let activeQuestion = null;
+    let selectedOption = null;
+    let answered = false;
+
+    function loadSolved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("c-practice-solved") || "[]");
+        return Array.isArray(saved) ? saved.filter(id => Number.isInteger(id)) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSolved() {
+      localStorage.setItem("c-practice-solved", JSON.stringify([...solved]));
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("categoryNav");
+      nav.innerHTML = categories.map(item => {
+        const count = item.id === "全部" ? questions.length : questions.filter(q => q.category === item.id).length;
+        return `<button class="nav-item ${activeCategory === item.id ? "active" : ""}" data-category="${item.id}">
+          <span class="nav-icon" aria-hidden="true">${item.icon}</span><span>${item.id}</span><span class="nav-count">${count}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function renderProgress() {
+      const count = solved.size;
+      const percent = Math.round(count / questions.length * 100);
+      document.getElementById("progressPercent").textContent = `${percent}%`;
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      document.getElementById("progressCaption").textContent = `完成 ${count} / ${questions.length} 道题`;
+    }
+
+    function renderQuestions() {
+      const term = document.getElementById("searchInput").value.trim().toLowerCase();
+      const visible = questions.filter(q => {
+        const categoryMatch = activeCategory === "全部" || q.category === activeCategory;
+        const levelMatch = activeLevel === "全部" || q.level === activeLevel;
+        const searchMatch = !term || `${q.title} ${q.category} ${q.type} ${q.prompt} ${q.code || ""}`.toLowerCase().includes(term);
+        return categoryMatch && levelMatch && searchMatch;
+      });
+      document.getElementById("questionTotal").textContent = `显示 ${visible.length} / ${questions.length} 道`;
+      document.getElementById("questionGrid").innerHTML = visible.length ? visible.map(q => `
+        <article class="question-card" tabindex="0" role="button" aria-label="练习：${q.title}" data-question="${q.id}">
+          <div>
+            <div class="card-top"><div class="badge-row"><span class="badge">${q.category}</span><span class="badge type">${q.type}</span></div>
+              <span class="difficulty" aria-label="${q.level}难度">${"★".repeat(q.points)}${"☆".repeat(3-q.points)}</span>
+            </div>
+            <h3 class="card-title">${q.title}</h3>
+          </div>
+          <div class="card-footer"><span>${q.level} · ${q.points} 分</span><span class="${solved.has(q.id) ? "solved-mark" : "card-action"}">${solved.has(q.id) ? "✓ 已掌握" : "开始练习 →"}</span></div>
+        </article>`).join("") : `<div class="empty-state"><strong>没有找到匹配的题目</strong>试试其他关键词或筛选条件吧。</div>`;
+      renderProgress();
+    }
+
+    function showQuestion(id) {
+      activeQuestion = questions.find(q => q.id === id);
+      selectedOption = null;
+      answered = false;
+      document.getElementById("modalMeta").innerHTML = `<span class="badge">${activeQuestion.category}</span><span class="badge type">${activeQuestion.type}</span><span class="difficulty">${activeQuestion.level}</span>`;
+      document.getElementById("modalBody").innerHTML = `
+        <h3 id="modalTitle">${activeQuestion.title}</h3>
+        <p class="question-prompt">${activeQuestion.prompt}</p>
+        ${activeQuestion.code ? `<pre class="code-block">${activeQuestion.code}</pre>` : ""}
+        ${activeQuestion.options ? `<div class="option-list">${activeQuestion.options.map((option, i) => `<button class="option" data-option="${i}"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${option}</span></button>`).join("")}</div>` : `<input class="answer-input" id="answerInput" type="text" autocomplete="off" placeholder="输入你的答案…" aria-label="输入答案">`}
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div id="answerBox"></div>
+        <div class="modal-actions"><button class="modal-btn" id="skipBtn">先跳过</button><button class="modal-btn primary" id="checkBtn">${activeQuestion.options ? "检查答案" : "检查答案"}</button></div>`;
+      document.getElementById("modalBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
+      document.getElementById("closeModal").focus();
+    }
+
+    function checkAnswer() {
+      if (answered) {
+        closeModal();
+        return;
+      }
+      const q = activeQuestion;
+      let isCorrect = false;
+      if (q.options) {
+        if (selectedOption === null) {
+          document.getElementById("feedback").textContent = "先选择一个选项再提交哦。";
+          return;
+        }
+        isCorrect = selectedOption === q.answer;
+        document.querySelectorAll(".option").forEach((button, index) => {
+          if (index === q.answer) button.classList.add("correct");
+          else if (index === selectedOption) button.classList.add("wrong");
+          button.disabled = true;
+        });
+      } else {
+        const input = document.getElementById("answerInput");
+        const value = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+        if (!value) {
+          document.getElementById("feedback").textContent = "写下你的思路或答案后再提交哦。";
+          input.focus();
+          return;
+        }
+        if (q.type === "编程题") {
+          answered = true;
+          input.disabled = true;
+          document.getElementById("feedback").textContent = "参考思路已展开，对照关键步骤检查你的解法。";
+          document.getElementById("answerBox").innerHTML = `<div class="answer-box"><strong>参考思路</strong>${q.answer}<br><br><strong>解析</strong>${q.explanation}<button class="modal-btn primary" id="markSolvedBtn" style="margin-top:14px">我已理解，标记完成</button></div>`;
+          document.getElementById("checkBtn").textContent = "关闭";
+          return;
+        }
+        const expected = q.answer.toLowerCase().replace(/\s+/g, " ");
+        isCorrect = value === expected;
+        input.classList.add(isCorrect ? "correct" : "wrong");
+        input.disabled = true;
+      }
+      answered = true;
+      if (isCorrect) {
+        solved.add(q.id);
+        saveSolved();
+        renderNav();
+        renderQuestions();
+        document.getElementById("feedback").textContent = q.type === "编程题" && !q.options && document.getElementById("answerInput").value.trim().toLowerCase() !== q.answer.toLowerCase() ? "已提交思路，请对照参考答案检查关键步骤。" : "回答正确，继续保持！";
+      } else {
+        document.getElementById("feedback").textContent = "再对照解析看看，弄懂原理比记住答案更重要。";
+      }
+      document.getElementById("answerBox").innerHTML = `<div class="answer-box"><strong>参考答案</strong>${q.answer}<br><br><strong>解析</strong>${q.explanation}</div>`;
+      document.getElementById("checkBtn").textContent = "完成";
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+      activeQuestion = null;
+    }
+
+    document.getElementById("categoryNav").addEventListener("click", event => {
+      const button = event.target.closest("[data-category]");
+      if (!button) return;
+      activeCategory = button.dataset.category;
+      renderNav();
+      renderQuestions();
+    });
+    document.getElementById("questionGrid").addEventListener("click", event => {
+      const card = event.target.closest("[data-question]");
+      if (card) showQuestion(Number(card.dataset.question));
+    });
+    document.getElementById("questionGrid").addEventListener("keydown", event => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-question]")) {
+        event.preventDefault();
+        showQuestion(Number(event.target.dataset.question));
+      }
+    });
+    document.querySelector(".level-filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-level]");
+      if (!button) return;
+      activeLevel = button.dataset.level;
+      document.querySelectorAll(".level-btn").forEach(item => item.classList.toggle("active", item === button));
+      renderQuestions();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderQuestions);
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const next = questions.find(q => !solved.has(q.id)) || questions[0];
+      showQuestion(next.id);
+    });
+    document.getElementById("closeModal").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", event => {
+      if (event.target.id === "modalBackdrop") closeModal();
+    });
+    document.getElementById("modalBody").addEventListener("click", event => {
+      const option = event.target.closest("[data-option]");
+      if (option && !answered) {
+        selectedOption = Number(option.dataset.option);
+        document.querySelectorAll(".option").forEach(item => item.classList.toggle("selected", item === option));
+        document.getElementById("feedback").textContent = "";
+      }
+      if (event.target.id === "checkBtn") checkAnswer();
+      if (event.target.id === "skipBtn") closeModal();
+      if (event.target.id === "markSolvedBtn") {
+        solved.add(activeQuestion.id);
+        saveSolved();
+        renderNav();
+        renderQuestions();
+        event.target.textContent = "已标记完成 ✓";
+        event.target.disabled = true;
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.getElementById("modalBackdrop").classList.contains("open")) closeModal();
+      if (event.key === "Enter" && event.target.id === "answerInput") checkAnswer();
+    });
+
+    document.getElementById("heroCount").textContent = questions.length;
+    renderNav();
+    renderQuestions();
+  </script>
+</body>
+</html>
